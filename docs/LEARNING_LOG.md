@@ -204,7 +204,7 @@ Test project /home/manatunga/projects/outrunner/build
 
 ## S4 — Lavapipe and Intel Mesa feature check [Complete for lavapipe and Intel Mesa on Fedora; desktop drivers pending]
 
-**Date:** 2026-11-24/25 (confirm)
+**Date:** 2026-11-24/25
 
 **Goal:** Find out whether Mesa's lavapipe (software Vulkan) exposes the features Outrunner's Vulkan baseline needs, so CI can cover the Vulkan path without a GPU, and compare it with the real Intel GPU under Mesa.
 
@@ -254,7 +254,7 @@ The Windows Intel driver agreed with Intel Mesa on buffer device address, subgro
 
 ## S2 — Cooperative-matrix query on the RTX 5070 and AMD iGPU [Complete]
 
-**Date:** 2026-11-26/27 (confirm)
+**Date:** 2026-11-26/27
 
 **Goal:** Find out what the RTX 5070 driver reports for cooperative-matrix support, whether the queries behave, and compare with the AMD integrated GPU.
 
@@ -291,6 +291,43 @@ cmake --build build-s2 --config Release
 **Related:** D-020, D-022; `ROADMAP.md` spike S2.
 
 **Next action:** Spike S1, the Vulkan matmul ceiling.
+
+## S1 — Vulkan matmul ceiling on the RTX 5070 [Complete]
+
+**Date:** 2026-11-28/29
+
+**Goal:** Find how close a hand-written Vulkan compute FP32 matmul gets to the vendor library on the RTX 5070, to set the compute-bound target (D-003).
+
+**Files and interfaces:**
+
+- `experiments/vulkan/s1_matmul/` (`matmul_naive.comp`, `matmul_tiled.comp`, `matmul_regblocked.comp`, `results_desktop.csv`, `README.md`)
+- Vendor-library baseline and compare script: private repo `outrunner-baselines` (CLEAN_ROOM section 8).
+
+**Environment and commands:** Windows desktop, RTX 5070, driver 610.88, Vulkan SDK 1.4.363, MSVC Release /W4, glslc, validation on. [build and run commands]. N = 256, 512, 1000, 1024, 2048, 4096; 3 warmup and 10 timed runs, median.
+
+**Observed results:**
+
+- HOST_VISIBLE buffers, N=1024: 175.8 / 289.2 / 210.1 GFLOP/s (naive / tiled / first reg-blocked).
+- DEVICE_LOCAL plus refined reg-blocked (16x16 workgroup, 4x4 register tile, padded `tileA`), N=1024: 2,812.7 / 4,363.2 / 10,852.0 GFLOP/s.
+- Reg-blocked at N=4096: 13,054 GFLOP/s. maxAbsError 0 on all 18 runs, including N=1000.
+- Vendor-library ratios: held in the private repo until the toolkit license check.
+
+**Mistakes / corrections:** I first blamed the reg-blocked slowness on occupancy and bank conflicts. The larger cause was buffer placement (system memory over PCIe).
+
+**What I learned:** I was able to dive much deeper into the differences in terms of performance based on the option taken on whether opting for HOST_VISIBLE or DEVICE_LOCAL.
+
+**What surprised me:** I realised that there are cases during the experiment that resulted in the tiled run fell quite short against the naive run, albeit by a small margin, but still it quuite surprised me.
+
+**What this teaches about CPU/GPU/runtime/compiler behavior:**
+
+- On a discrete GPU, memory placement can swamp kernel design; fix the memory path before judging a kernel.
+- Reg-blocking and padded shared memory matter once data movement stops dominating.
+- Small sizes are limited by workgroup count and launch cost, so a size sweep is needed.
+- Changing two things at once (memory and kernel) makes one speedup number hard to interpret.
+
+**Related:** D-003, D-018, D-020, D-039, D-042; B-001, B-009, B-021.
+
+**Next action:** Measured-peak microbenchmark [if not done], then spike S3.
 
 ## Entry template
 
