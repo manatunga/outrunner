@@ -1,6 +1,6 @@
 # Benchmarking Methodology
 
-**Status:** Draft, 2026-11-21. No benchmarks have been run yet. Updated as spikes and milestones report.
+**Status:** Draft, 2026-11-21. Only spike measurements exist (S1, see section 11). Updated as spikes and milestones report.
 **Related:** `DESIGN_DECISIONS.md` (D-003, D-020, D-039), `ROADMAP.md`, `CLEAN_ROOM.md` (section 8), `TESTING.md`.
 
 ## 1. Purpose
@@ -11,11 +11,11 @@ Show, with evidence others can reproduce, how close Outrunner gets to vendor-nat
 
 Three classes, each chosen to stress a different bottleneck (D-003):
 
-| Class | What it tests | Candidate workloads |
-|---|---|---|
-| Memory-bound | Saturating memory bandwidth | Vector add, stream-style copy and triad, reduction |
-| Compute-bound | Arithmetic throughput and tiling | Dense float32 matrix multiplication |
-| Synchronization-heavy | Shared memory, barriers, atomics | Stencil, histogram, scan |
+| Class                 | What it tests                    | Candidate workloads                                |
+| --------------------- | -------------------------------- | -------------------------------------------------- |
+| Memory-bound          | Saturating memory bandwidth      | Vector add, stream-style copy and triad, reduction |
+| Compute-bound         | Arithmetic throughput and tiling | Dense float32 matrix multiplication                |
+| Synchronization-heavy | Shared memory, barriers, atomics | Stencil, histogram, scan                           |
 
 Final picks are fixed at the staging step of each version. Every workload has a hand-written C++ reference for correctness (`TESTING.md`).
 
@@ -35,19 +35,19 @@ CPU results use a hand-written reference and an established optimized library as
 
 ## 4. Metrics
 
-| Metric | Definition |
-|---|---|
-| Time | Median of repeated runs after warmup, with spread |
-| Percent of vendor-native | Outrunner throughput divided by the vendor-native row |
-| Percent of measured peak | Throughput divided by the device's **measured** peak |
-| Cold start | First launch including specialization and compile, reported separately |
+| Metric                   | Definition                                                             |
+| ------------------------ | ---------------------------------------------------------------------- |
+| Time                     | Median of repeated runs after warmup, with spread                      |
+| Percent of vendor-native | Outrunner throughput divided by the vendor-native row                  |
+| Percent of measured peak | Throughput divided by the device's **measured** peak                   |
+| Cold start               | First launch including specialization and compile, reported separately |
 
 **Measured peak** comes from microbenchmarks run on that same device in the same session: a memory-bandwidth test (copy and triad) and an arithmetic-throughput test (a long chain of fused multiply-adds). Spec-sheet numbers are not used. On integrated GPUs, memory bandwidth is shared with the CPU, and the measurement says so.
 
 ## 5. Targets
 
 - Memory-bound: 90% or more of measured peak bandwidth (D-003).
-- Compute-bound: set after spike S1 shows what the Vulkan route can deliver on the RTX 5070.
+- Compute-bound: at least 50% of vendor-native (v0.1 floor); MVP [80%], square N >= 1024, RTX 5070, shader-core tier (D-042, set 2026-11-29 after spike S1).
 - Synchronization-heavy: set after the v0.3 baseline exists.
 
 Targets are recorded here when set, never adjusted after seeing a result without a dated note explaining why.
@@ -110,9 +110,9 @@ Draft raw-result record (finalized with the harness):
 ## 10. Where things live
 
 - `benchmarks/` in the core repository: the Outrunner-side harness, hand-written Vulkan baselines and measured-peak microbenchmarks.
-- A **separate baselines repository** (name to be chosen): CUDA and other vendor-native baseline code, kept outside the core and its releases (`CLEAN_ROOM.md`, section 8).
+- A **separate baselines repository** (`outrunner-baselines`): CUDA and other vendor-native baseline code, kept outside the core and its releases (`CLEAN_ROOM.md`, section 8).
 - Published reports and raw data: versioned in the repository's release assets or a results directory.
 
 ## 11. Current status
 
-No results exist. The first measurements are spike S1 (hand-written Vulkan matmul against vendor-native on the RTX 5070), recorded in the learning log.
+S1 is recorded in the learning log and experiments/vulkan/s1_matmul/; vendor-native numbers stay private until the license check.
