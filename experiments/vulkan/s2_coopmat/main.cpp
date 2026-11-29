@@ -396,6 +396,8 @@ int main()
     std::uint32_t minor = VK_API_VERSION_MINOR(version);
     std::uint32_t patch = VK_API_VERSION_PATCH(version);
 
+    std::cout << "=== Outrunner Spike S2: Cooperative Matrix Query ===" << '\n';
+
     std::cout << "Vulkan instance version: " << major << "." << minor << "." << patch << '\n';
 
     VkApplicationInfo appInfo{};
