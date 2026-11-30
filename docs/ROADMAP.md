@@ -29,12 +29,12 @@ These hand-written kernels become the independent reference implementations (sec
 
 Throwaway experiments, kept under `experiments/`. Each ends with a learning-log entry recording numbers, driver versions and the conclusion.
 
-| ID  | Question                                                                                 | Output                                                                                       | Decision it informs                                                                   | Status                 |
-| --- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------- |
-| S1  | How close can a hand-written Vulkan compute matmul get to vendor-native on the RTX 5070? | Measured percent of native and of measured peak across tile sizes                            | The compute-bound MVP target (D-003); whether native fast-path research moves earlier | Complete (2026-11-29)  |
-| S2  | How does the RTX 5070 driver behave for cooperative-matrix queries?                      | Supported types and sizes; any crash or failure, with driver version                         | Whether the matrix-assisted tier is feasible (D-020)                                  | Complete (2026-11-27)  |
-| S3  | Can AsmJit's assemblers carry the CPU backend on x86-64 and AArch64 (QEMU)?              | A hand-assembled vector-add loop running on both; a note on the register-allocation approach | Confirms D-021                                                                        | Planned                |
-| S4  | Does lavapipe support `bufferDeviceAddress` and the other required features?             | A feature report                                                                             | Whether GPU-less CI covers the Vulkan path (D-037)                                    | Completed (2026-11-25) |
+| ID  | Question                                                                                 | Output                                                                                       | Decision it informs                                                                   | Status                |
+| --- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------- |
+| S1  | How close can a hand-written Vulkan compute matmul get to vendor-native on the RTX 5070? | Measured percent of native and of measured peak across tile sizes                            | The compute-bound MVP target (D-003); whether native fast-path research moves earlier | Complete (2026-11-29) |
+| S2  | How does the RTX 5070 driver behave for cooperative-matrix queries?                      | Supported types and sizes; any crash or failure, with driver version                         | Whether the matrix-assisted tier is feasible (D-020)                                  | Complete (2026-11-27) |
+| S3  | Can AsmJit's assemblers carry the CPU backend on x86-64 and AArch64 (QEMU)?              | A hand-assembled vector-add loop running on both; a note on the register-allocation approach | Confirms D-021 (`D-043`)                                                              | Complete (2026-11-30) |
+| S4  | Does lavapipe support `bufferDeviceAddress` and the other required features?             | A feature report                                                                             | Whether GPU-less CI covers the Vulkan path (D-037)                                    | Complete (2026-11-25) |
 
 Rule: if S1 shows the Vulkan ceiling is far below native, native fast-path research is scheduled before v0.2 and D-018 is revisited.
 
@@ -88,8 +88,7 @@ Stable C ABI, complete specifications, a published conformance suite, multi-vend
 
 | Item                                                                               | Due                                                |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Reword the repository description away from "Tiny CUDA"                            | Now                                                |
-| Spikes S1 to S4                                                                    | Before OR-M2 starts in earnest (S4 before OR-M4)   |
+| Spikes S1 to S4                                                                    | Complete (2026-11-30); cleared to start OR-M2      |
 | Separate baseline repository; CUDA toolkit license terms on publishing comparisons | v0.2, before sharing numbers                       |
 | `vulkaninfo` memory-model, 64-bit atomics, float atomics                           | v0.3, before the Vulkan atomic lowering            |
 | Legal review; contributor agreement; trademark policy                              | v0.5, before announcement or outside contributions |

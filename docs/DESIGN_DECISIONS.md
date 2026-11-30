@@ -169,6 +169,14 @@
 - **Revisit when:** the v0.2 tuned matmul is measured, the driver changes, or the license check allows publishing the comparison.
 - **Basis:** Original design; spike S1 measurements; methodology of D-039.
 
+### D-043 AsmJit confirmed for the CPU backend (supersedes the provisional part of D-021)
+
+- **Status:** Accepted.
+- **Decision:** AsmJit's `x86::Assembler` and `a64::Assembler` (pinned to commit `c5e044a02494a0f01c2399940b7cd50e59880d67`, v1.25.0) are the CPU backend's code emitters, paired with Outrunner's own instruction selection and register allocation. Spike S3 verified x86-64 (scalar and AVX2 with VEX-clean scalar tail loops) natively on Windows (MSVC) and Linux (GCC) and AArch64 (scalar) live under QEMU user-mode emulation. Open items: NEON vector emission, AArch64 CPU-feature detection and throughput profiling on real hardware (`B-008`), and the linear-scan register allocator.
+- **Rationale:** One assembler API covers both x86-64 and AArch64 without pulling in LLVM, preserves full control over register allocation and ABI prologues/epilogues, and executed all tested kernels cleanly across both targets.
+- **Revisit when:** a NEON or register-allocator prototype fails, or custom encoders replace AsmJit (`B-010`).
+- **Basis:** AsmJit public documentation; spike S3 measurements (`experiments/cpu/s3_asmjit/`).
+
 ---
 
 ## Runtime

@@ -8,7 +8,7 @@
 
 Outrunner is an open-source, vendor-neutral GPU compute stack: a small kernel language, a compiler and a runtime that aim to let you write a parallel kernel once and run it fast on CPUs and on GPUs from different vendors. It is inspired by the CUDA programming model, keeps the concepts that make that model approachable, and improves its ergonomics where a clearly better design exists.
 
-Near-native performance is a **goal**, not a claim. No benchmark results exist yet; when they do, they will be published with raw data, scripts and every run, including the losses (`docs/BENCHMARKING.md`).
+Near-native performance is a **goal**, not a claim. No vendor-comparison benchmark results are published yet; when they are, they will be published with raw data, scripts and every run, including the losses (`docs/BENCHMARKING.md`).
 
 ## Goals
 
@@ -39,9 +39,8 @@ The public API is a stable C interface with a header-only C++ wrapper. Details: 
 
 ## Current status
 
-- **Done:** the CPU reference foundation: vector addition and matrix multiplication with correctness tests, a CMake build and CTest integration (`OR-E1`, `OR-M1.1` to `OR-M1.5`). These become the independent reference implementations that every backend is checked against. Spikes S4 (software Vulkan feature check), S2 (cooperative-matrix query) and S1 (Vulkan matmul ceiling) are complete; results are in `docs/LEARNING_LOG.md` and under `experiments/vulkan/`.
-- **In progress:** spike S3 (AsmJit prototype).
-- **Next:** the v0.1 walking skeleton, starting at OR-M2. See `docs/ROADMAP.md`.
+- **Done:** the CPU reference foundation: vector addition and matrix multiplication with correctness tests, a CMake build and CTest integration (`OR-E1`, `OR-M1.1` to `OR-M1.5`). These become the independent reference implementations that every backend is checked against. All four risk-first spikes are complete: Vulkan matmul ceiling (`S1`), cooperative-matrix query (`S2`), AsmJit prototype on x86-64 and AArch64 (`S3`), and software Vulkan feature check (`S4`); results are in `docs/LEARNING_LOG.md` and under `experiments/`.
+- **Next:** the v0.1 walking skeleton, starting at `OR-M2` (runtime skeleton and CPU device). See `docs/ROADMAP.md`.
 - **Not yet implemented:** the kernel language, compiler, runtime API, CPU JIT backend and Vulkan backend.
 
 ## Tested devices
