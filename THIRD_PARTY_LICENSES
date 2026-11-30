@@ -1,0 +1,32 @@
+# Third-Party Licenses
+
+This file lists third-party open-source dependencies fetched or vendored by Outrunner, along with their license terms and pinned revisions, per `docs/CLEAN_ROOM.md` (Section 6) and `docs/DESIGN_DECISIONS.md` (`D-034`).
+
+---
+
+## AsmJit
+
+- **Component:** Machine code generation library used in `experiments/cpu/s3_asmjit` and the planned CPU JIT backend (`D-021`, `D-034`)
+- **Source:** https://github.com/asmjit/asmjit
+- **Pinned Revision:** `c5e044a02494a0f01c2399940b7cd50e59880d67` (`v1.25.0`, pinned 2026-11-30)
+- **License:** Zlib License
+
+```text
+Copyright (c) 2008-2026 The AsmJit Authors
+
+This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+```

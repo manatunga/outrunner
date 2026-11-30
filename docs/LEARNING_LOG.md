@@ -329,6 +329,46 @@ cmake --build build-s2 --config Release
 
 **Next action:** Measured-peak microbenchmark [if not done], then spike S3.
 
+## S3 — AsmJit CPU JIT prototype (x86-64 & AArch64) [ In progress ]
+
+**Date:** 2026-11-30
+
+**Goal:** Verify whether AsmJit's low-level assemblers (`x86::Assembler` and `a64::Assembler`) can carry Outrunner's CPU JIT backend across x86-64 (with runtime AVX2 dispatch) and AArch64 under QEMU (`D-021`), and define the register-allocation approach.
+
+**Files and interfaces:**
+
+- `experiments/cpu/s3_asmjit/CMakeLists.txt`, `experiments/cpu/s3_asmjit/main.cpp`, `experiments/cpu/s3_asmjit/README.md`
+- `THIRD_PARTY_LICENSES` (AsmJit Zlib license and pinned commit `<PINNED_ASMJIT_COMMIT>`)
+
+**Environment and commands:**
+
+- Windows desktop, AMD Ryzen 5 7600X (12 HW threads, AVX2 + AVX-512), MSVC Release `/W4`, AsmJit `1.25.0`:
+  `cmake -S experiments/cpu/s3_asmjit -B build-s3 && cmake --build build-s3 --config Release && .\build-s3\Release\s3_asmjit.exe`
+- Fedora laptop + `qemu-aarch64` verification: `[Pending]`
+
+**Observed results:**
+
+- Windows desktop Stages 1–4 passed: runtime executable memory allocation (`JitRuntime`), Win64 ABI register argument passing (`ecx`, `edx`, `r8`, `r9`), scalar FP32 `vector_add` (`n = 0, 1, 7, 1024`), and 8-wide AVX2 FP32 `vector_add` (`vmovups` / `vaddps` / `vzeroupper` + scalar tail) across `n = 0, 1, 7, 8, 9, 15, 16, 1029` and unaligned `+1` float sub-slices.
+- Stage 5 cross-assembly on Windows desktop emitted 11 valid 32-bit AArch64 machine words (`0xd2800009` through `0xd65f03c0`) via `a64::Assembler`.
+- Fedora x86-64 and `qemu-aarch64` live execution: `[Pending]`.
+
+**Mistakes / corrections:**
+
+- `JitRuntime`, `CodeHolder`, and `Assembler` are non-copyable (`ASMJIT_NONCOPYABLE`), requiring direct initialization (`T x;`) instead of copy-initialization (`T x = T();`).
+- `CpuInfo::host()` returns `const CpuInfo&`; binding by value copies the struct instead of taking a `const` reference.
+- Caught missing base register in scaled-index `dword_ptr(reg_b, rax, 2)` and a zero-increment loop typo (`add(rax, 0)` instead of `8`) during staged build checks before running.
+
+**What I learned:** JIT compilation across `x86-64` and `AArch64` CPU architectures, and the differences in their assembly langugages.
+
+**What this teaches about CPU/GPU/runtime/compiler behavior:**
+
+- Raw `Assembler` emission gives zero-overhead control over ABI register mapping, SIMD loop unrolling, scalar tail handling, and `vzeroupper` transitions, while keeping instruction selection and register allocation decoupled from AsmJit's internal `Compiler` IR.
+- Separating `CodeHolder` target `Environment` from host `JitRuntime` lets x86-64 hosts assemble and verify AArch64 machine code directly, while `qemu-aarch64` validates live execution.
+
+**Related:** `D-021`, `D-034`, `docs/ROADMAP.md` (Spike S3).
+
+**Next action:** Pull onto Fedora laptop, run native x86-64 and cross-compiled `qemu-aarch64` builds, fill in the remaining results, and mark S3 Complete.
+
 ## Entry template
 
 ```text
