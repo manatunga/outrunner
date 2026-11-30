@@ -1,11 +1,12 @@
 /// \file main.cpp
 /// \brief Spike S3 prototype verifying AsmJit integration, host SIMD detection,
-///        and runtime x86-64 JIT code emission.
+///        and runtime x86-64 & AArch64 JIT code emission.
 #include <asmjit/core.h>
 #include <asmjit/a64.h>
 #include <asmjit/x86.h>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
@@ -207,7 +208,7 @@ bool verify_vector_add(FnVectorAdd fn, std::span<const std::size_t> sizes)
     {
         std::vector<float> a(n);
         std::vector<float> b(n);
-        std::vector<float> out(n, -999.0f);
+        std::vector<float> out(n + 4, -999.0f);
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -221,6 +222,13 @@ bool verify_vector_add(FnVectorAdd fn, std::span<const std::size_t> sizes)
         {
             float expected = a[i] + b[i];
             if (std::fabs(out[i] - expected) > 1e-6f)
+            {
+                return false;
+            }
+        }
+        for (std::size_t c = 0; c < 4; ++c)
+        {
+            if (std::fabs(out[n + c] - (-999.0f)) > 1e-6f)
             {
                 return false;
             }
@@ -332,9 +340,9 @@ bool run_stage4_avx2_vector_add()
     assembler.jae(done_label);
 
     assembler.bind(tail_loop);
-    assembler.movss(xmm0, dword_ptr(args.a, rax, 2));
-    assembler.addss(xmm0, dword_ptr(args.b, rax, 2));
-    assembler.movss(dword_ptr(args.out, rax, 2), xmm0);
+    assembler.vmovss(xmm0, dword_ptr(args.a, rax, 2));
+    assembler.vaddss(xmm0, xmm0, dword_ptr(args.b, rax, 2));
+    assembler.vmovss(dword_ptr(args.out, rax, 2), xmm0);
     assembler.inc(rax);
     assembler.cmp(rax, args.n);
     assembler.jb(tail_loop);
@@ -371,6 +379,15 @@ bool run_stage4_avx2_vector_add()
                 all_ok = false;
                 break;
             }
+        }
+
+        if (std::fabs(out[0] - (-999.0f)) > 1e-6f)
+        {
+            all_ok = false;
+        }
+        if (std::fabs(out[18] - (-999.0f)) > 1e-6f || std::fabs(out[19] - (-999.0f)) > 1e-6f)
+        {
+            all_ok = false;
         }
     }
 
@@ -529,26 +546,12 @@ int main()
         }
     }
 
-    if (!run_stage1_smoke_test())
+    bool ok = true;
+    if (env.is_family_x86())
     {
-        return 1;
+        ok = run_stage1_smoke_test() && run_stage2_calling_convention() && run_stage3_scalar_vector_add() && run_stage4_avx2_vector_add();
     }
-    if (!run_stage2_calling_convention())
-    {
-        return 1;
-    }
-    if (!run_stage3_scalar_vector_add())
-    {
-        return 1;
-    }
-    if (!run_stage4_avx2_vector_add())
-    {
-        return 1;
-    }
-    if (!run_stage5_aarch64_vector_add())
-    {
-        return 1;
-    }
+    ok = ok && run_stage5_aarch64_vector_add();
 
-    return 0;
+    return ok ? 0 : 1;
 }
