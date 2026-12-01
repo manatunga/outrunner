@@ -39,23 +39,23 @@ The public API is a stable C interface with a header-only C++ wrapper. Details: 
 
 ## Current status
 
-- **Done:** the CPU reference foundation: vector addition and matrix multiplication with correctness tests, a CMake build and CTest integration (`OR-E1`, `OR-M1.1` to `OR-M1.5`). These become the independent reference implementations that every backend is checked against. All four risk-first spikes are complete: Vulkan matmul ceiling (`S1`), cooperative-matrix query (`S2`), AsmJit prototype on x86-64 and AArch64 (`S3`), and software Vulkan feature check (`S4`); results are in `docs/LEARNING_LOG.md` and under `experiments/`.
-- **Next:** the v0.1 walking skeleton, starting at `OR-M2` (runtime skeleton and CPU device). See `docs/ROADMAP.md`.
-- **Not yet implemented:** the kernel language, compiler, runtime API, CPU JIT backend and Vulkan backend.
+- **Done:** the CPU reference foundation (`outrunner_m1_ref`): vector addition and matrix multiplication with correctness tests, a CMake build, and CTest integration (OR-E1, OR-M1.1 to OR-M1.5). These serve as the independent reference implementations that every backend is checked against. All four risk-first spikes are complete: Vulkan matmul ceiling (S1), cooperative-matrix query (S2), AsmJit prototype on x86-64 and AArch64 (S3), and software Vulkan feature check (S4); results are in `docs/LEARNING_LOG.md` and under `experiments/`.
+- **In progress:** v0.1 walking skeleton — OR-M2 (runtime skeleton and CPU device). Interfaces (`Result<T>`, move-only RAII handles, `Dim3`/`DeviceInfo`, and the internal backend contract) and per-PR CI (MSVC + GCC) are set up in OR-M2.1; next up is the explicit `Runtime` and CPU `Device` implementation in OR-M2.2. See `docs/ROADMAP.md`.
+- **Not yet implemented:** the kernel language, compiler, public C ABI, CPU JIT backend, and Vulkan backend.
 
 ## Tested devices
 
-None yet. This table will list every GPU, driver and operating system each release was verified on.
+None yet. This table will list every GPU, driver, and operating system each release was verified on.
 
 ## Build and test
 
-```text
-cmake -S . -B build
+```bash
+cmake -S . -B build -DOUTRUNNER_BUILD_TESTS=ON
 cmake --build build
-ctest --test-dir build
+ctest --test-dir build --output-on-failure
 ```
 
-Requires a C++20 compiler and CMake. The planned supported platforms are Linux x86-64 and Windows x86-64, with Linux AArch64 verified for correctness only.
+Requires a C++20 compiler (`CMAKE_CXX_EXTENSIONS=OFF`) and CMake. Supported platforms are Linux x86-64 (GCC) and Windows x86-64 (MSVC), with Linux AArch64 verified for correctness only.
 
 ## Repository layout
 

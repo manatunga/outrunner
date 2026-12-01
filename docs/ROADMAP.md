@@ -18,7 +18,7 @@
 | ------- | -------------------------------------------------------------------------------------- | -------- |
 | OR-E1   | Standalone CPU vector addition, memory-layout and introductory assembly investigations | Complete |
 | OR-M1.1 | Reusable vector addition, `std::size_t` indexing                                       | Complete |
-| OR-M1.2 | CMake project, `outrunner_cpu` library, vector-add tests, CTest                        | Complete |
+| OR-M1.2 | CMake project, `outrunner_m1_ref` library, vector-add tests, CTest                     | Complete |
 | OR-M1.3 | Sequential row-major matrix multiplication and tests                                   | Complete |
 | OR-M1.4 | Complete test integration of both reference kernels                                    | Complete |
 | OR-M1.5 | Final review and milestone completion                                                  | Complete |
@@ -56,6 +56,18 @@ Target: vector add and naive matmul run correctly on the x86-64 CPU backend and 
 | OR-M8 | v0.1 demonstration                         | Both workloads validated on CPU and GPU, timing and diagnostics, clear build and run instructions, known limitations listed             |
 
 CI starts at OR-M2 with builds and unit tests, and grows as components arrive (D-037). The local GPU test script producing JSON results arrives by OR-M8.
+
+#### OR-M2 Sub-milestones (Runtime skeleton and CPU device)
+
+| ID      | Item                                                                                         | Status      |
+| ------- | -------------------------------------------------------------------------------------------- | ----------- |
+| OR-M2.1 | Interfaces and CI: `Result<T>`, move-only handles, `Dim3`/`DeviceInfo`, backend contract, CI | Complete    |
+| OR-M2.2 | Runtime and CPU Device: explicit `Runtime`, CPU device enumeration, capability descriptor    | In progress |
+| OR-M2.3 | Allocator and Buffer: coalescing free list, 64-byte alignment, typed handles, deferred reuse | Planned     |
+| OR-M2.4 | Thread pool: fixed workers, task queue, parallel-for, wait, stress + TSan check              | Planned     |
+| OR-M2.5 | Grid dispatch: eager validation, work-item indexing, vector add & naive matmul vs OR-M1 refs | Planned     |
+| OR-M2.6 | Stream: deferred command list, flush on synchronize, pluggable conservative barrier          | Planned     |
+| OR-M2.7 | Close-out: thread-scaling benchmark, docs, learning log, final review                        | Planned     |
 
 ### v0.2 Performance machinery
 

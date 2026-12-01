@@ -223,6 +223,20 @@
 - **Decision:** Move-only RAII handles. Freed memory is reused only after all work submitted so far on the device completes. Explicit `Runtime` and `Device` objects, no hidden global context. Devices and allocator are thread-safe; a shared stream needs external synchronization.
 - **Basis:** Original design.
 
+### D-044 Runtime skeleton conventions
+
+- **Status:** Accepted.
+- **Decision:**
+  - Errors: Result<T> and Result<void> mirror std::expected naming ([[nodiscard]]). An error is an ErrorCode (one per D-028 category) plus a static string-literal message; numeric code values wait for the C ABI. Core functions are noexcept; std::bad_alloc and thread-creation failure are caught at the boundary and become out-of-memory.
+  - Launch validation order: validate all arguments (including a 64-bit grid x block overflow check), then zero threads per block is invalid-argument, then zero blocks returns success and records nothing.
+  - Handles: move-only; a moved-from handle is valid but empty; operations on it return invalid-argument; is_valid() exists. Children keep parents alive (Buffer and Stream keep Device state, Device keeps Runtime state). Destroying a Stream flushes and waits.
+  - Deferred frees (D-029): each device keeps a counter of recorded work; a freed block is tagged with it and reusable once completed work reaches the tag. On allocation failure, reclaim pending frees (flush, wait) and retry once before returning out-of-memory.
+  - Types: Dim3 with uint32_t members defaulting to 1; DeviceInfo limits are per-dimension (S4 showed asymmetric grid limits).
+  - Internal backend interface: abstract classes (Backend, BackendDevice, BackendStream); buffers are opaque backend tokens with an explicit raw_address(); kernel arguments are an opaque byte span.
+- **Rationale:** Removes silent lifetime and error-handling mistakes at no performance cost and keeps the interfaces usable by a Vulkan backend.
+- **Revisit when:** OR-M3 (C ABI) or OR-M4 (Vulkan) exposes a conflict.
+- **Basis:** Original design; D-024, D-028, D-029; spike S4.
+
 ---
 
 ## Host API
