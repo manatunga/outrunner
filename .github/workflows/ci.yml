@@ -43,7 +43,7 @@ jobs:
 
       - name: Configure CMake (Windows MSVC)
         if: runner.os == 'Windows'
-        run: cmake -S . -B build -G "${{ matrix.generator }}" -A ${{ matrix.arch }}
+        run: cmake -S . -B build -A x64 -DOUTRUNNER_BUILD_TESTS=ON
 
       - name: Build (Linux)
         if: runner.os == 'Linux'
